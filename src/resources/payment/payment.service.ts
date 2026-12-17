@@ -250,6 +250,7 @@ export class PaymentService {
     if (payment.user) {
       this.mailService
         .sendPaymentConfirmation(payment.user, {
+          id: payment.id,
           amount: payment.amount,
           type: payment.type,
           paidAt: new Date(),
@@ -418,7 +419,7 @@ export class PaymentService {
         <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500;600&family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
         <!-- Charte du frontoffice (globals.css), comme pdf/quote.hbs -->
         <style>
-          body { font-family: Montserrat, 'Helvetica Neue', Arial, sans-serif; padding: 40px; color: #1a1610; background: #fdfaf5; font-size: 12.5px; }
+          body { font-family: Montserrat, 'Helvetica Neue', Arial, sans-serif; font-variant-numeric: lining-nums; padding: 40px; color: #1a1610; background: #fdfaf5; font-size: 12.5px; }
           .header { text-align: center; margin-bottom: 30px; padding-bottom: 18px; border-bottom: 2px solid #b89140; }
           .header h1 { font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 400; color: #8a6a2b; font-size: 26px; letter-spacing: 0.22em; margin: 0 0 6px; }
           .header p { font-size: 10px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.22em; color: #8a6a2b; margin: 0; }
