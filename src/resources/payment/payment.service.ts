@@ -421,7 +421,7 @@ export class PaymentService {
         <style>
           body { font-family: Montserrat, 'Helvetica Neue', Arial, sans-serif; font-variant-numeric: lining-nums; padding: 40px; color: #1a1610; background: #fdfaf5; font-size: 12.5px; }
           .header { text-align: center; margin-bottom: 30px; padding-bottom: 18px; border-bottom: 2px solid #b89140; }
-          .header h1 { font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 400; color: #8a6a2b; font-size: 26px; letter-spacing: 0.22em; margin: 0 0 6px; }
+          .header h1 { margin: 0 0 6px; }
           .header p { font-size: 10px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.22em; color: #8a6a2b; margin: 0; }
           .info { display: flex; justify-content: space-between; margin: 20px 0; }
           .info div { flex: 1; }
@@ -434,7 +434,7 @@ export class PaymentService {
       </head>
       <body>
         <div class="header">
-          <h1>PAVILLON LES LYS</h1>
+          <h1><img src="https://www.pavillonleslys.com/images/logo.svg" alt="Pavillon Les Lys" width="230"></h1>
           <p>Facture / Reçu de paiement</p>
         </div>
         <div class="info">
