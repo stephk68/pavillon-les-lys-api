@@ -2,12 +2,13 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500;600&family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
     <style>
       body {
         margin: 0;
         padding: 0;
         background-color: #f5f0e8;
-        font-family: Georgia, "Times New Roman", serif;
+        font-family: Montserrat, 'Helvetica Neue', Arial, sans-serif; font-variant-numeric: lining-nums;
       }
       .wrapper {
         background-color: #f5f0e8;
@@ -17,7 +18,7 @@
         max-width: 700px;
         margin: 0 auto;
         background-color: #fdfaf5;
-        border: 1px solid rgba(201, 161, 74, 0.15);
+        border: 1px solid rgba(184, 145, 64, 0.15);
         border-radius: 0;
         overflow: hidden;
         border-top: 2px solid #b89140;
@@ -30,9 +31,9 @@
         width: 100%;
       }
       .doc-header .logo {
-        font-family: "Playfair Display", Georgia, serif;
+        font-family: 'Cormorant Garamond', Georgia, serif;
         font-weight: 300;
-        color: #b89140;
+        color: #8a6a2b;
         font-size: 22px;
         letter-spacing: 0.25em;
       }
@@ -41,11 +42,11 @@
         font-size: 11px;
         text-transform: uppercase;
         letter-spacing: 2px;
-        color: #a97c50;
+        color: #8a6a2b;
         line-height: 1.6;
       }
       .doc-header .doc-title strong {
-        color: #000000;
+        color: #1a1610;
         font-size: 13px;
         display: block;
         margin-top: 4px;
@@ -54,10 +55,10 @@
         padding: 30px 40px;
       }
       .section-title {
-        font-family: "Playfair Display", Georgia, serif;
+        font-family: 'Cormorant Garamond', Georgia, serif;
         font-size: 13px;
         font-weight: 600;
-        color: #000000;
+        color: #1a1610;
         text-transform: uppercase;
         letter-spacing: 1px;
         border-left: 4px solid #b89140;
@@ -79,10 +80,10 @@
       .info-item {
         font-size: 13px;
         line-height: 1.8;
-        color: #000000;
+        color: #1a1610;
       }
       .info-item .label {
-        color: #a97c50;
+        color: #8a6a2b;
         font-weight: 600;
       }
       table.items {
@@ -92,7 +93,7 @@
       }
       table.items th {
         background-color: #b89140;
-        color: #fdfaf5;
+        color: #1a1610;
         text-align: left;
         padding: 12px 14px;
         font-size: 11px;
@@ -102,9 +103,9 @@
       }
       table.items td {
         padding: 12px 14px;
-        border-bottom: 1px solid rgba(201, 161, 74, 0.12);
+        border-bottom: 1px solid rgba(184, 145, 64, 0.12);
         font-size: 13px;
-        color: #000000;
+        color: #1a1610;
       }
       table.items tr.total-row td {
         background: #f5f0e8;
@@ -113,29 +114,29 @@
         border-bottom: none;
       }
       table.items tr.total-row td.total-amount {
-        color: #b89140;
+        color: #8a6a2b;
       }
       .payment-terms {
         font-size: 13px;
         line-height: 1.8;
-        color: #000000;
+        color: #1a1610;
       }
       .payment-terms strong {
-        color: #000000;
+        color: #1a1610;
       }
       .divider {
         height: 1px;
-        background-color: rgba(201, 161, 74, 0.2);
+        background-color: rgba(184, 145, 64, 0.2);
         margin: 30px 0;
       }
       .footer {
         text-align: center;
         padding: 20px 40px;
-        border-top: 1px solid rgba(201, 161, 74, 0.12);
+        border-top: 1px solid rgba(184, 145, 64, 0.12);
       }
       .footer p {
         font-size: 11px;
-        color: #a97c50;
+        color: #8a6a2b;
         margin: 0;
         line-height: 1.6;
       }
@@ -147,7 +148,7 @@
         <div class="doc-header">
           <table>
             <tr>
-              <td class="logo">PAVILLON LES LYS</td>
+              <td class="logo"><img src="https://pavillonleslys.ci/images/logo-mail.png" width="180" height="64" alt="Pavillon Les Lys" style="display:inline-block;border:0;outline:none;text-decoration:none;height:auto;"></td>
               <td class="doc-title">
                 Dossier Événement<br />
                 <strong>{{folderNumber}}</strong>

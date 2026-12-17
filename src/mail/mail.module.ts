@@ -24,7 +24,8 @@ import { MailService } from "./mail.service";
         },
         template: {
           dir: join(__dirname, "templates"),
-          adapter: new HandlebarsAdapter(),
+          // eq : utilisé par event-reminder.hbs (rappels J-21 / J-14)
+          adapter: new HandlebarsAdapter({ eq: (a: unknown, b: unknown) => a === b }),
           options: {
             strict: true,
           },
