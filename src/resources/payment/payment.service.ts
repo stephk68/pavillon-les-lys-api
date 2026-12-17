@@ -434,7 +434,7 @@ export class PaymentService {
       </head>
       <body>
         <div class="header">
-          <h1><img src="https://www.pavillonleslys.com/images/logo.svg" alt="Pavillon Les Lys" width="230"></h1>
+          <h1><img src="https://pavillonleslys.ci/images/logo.svg" alt="Pavillon Les Lys" width="230"></h1>
           <p>Facture / Reçu de paiement</p>
         </div>
         <div class="info">
