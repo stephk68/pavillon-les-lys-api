@@ -184,3 +184,27 @@ describe("Passage PROSPECT → QUOTED (la salle commence à être bloquée)", ()
     expect(prisma.eventFolder.update).toHaveBeenCalled();
   });
 });
+
+describe("Échéancier par défaut (conditions du devis)", () => {
+  it("acompte à la signature, solde à J-14, caution 72 h avant", async () => {
+    const event = new Date("2030-06-13T00:00:00Z");
+    const { service, prisma } = makeService(
+      baseFolder({ schedules: [{ date: event, startTime: "10:00", endTime: "22:00" }] }),
+      [],
+    );
+    jest.spyOn(service, "findOne").mockResolvedValue(
+      baseFolder({ schedules: [{ date: event, startTime: "10:00", endTime: "22:00" }] }) as any,
+    );
+    prisma.payment.count = jest.fn().mockResolvedValue(0);
+    prisma.payment.create = jest.fn(({ data }) => data);
+
+    const before = Date.now();
+    const [acompte, solde, caution] = await service.generateDefaultPayments("f1");
+    const day = 24 * 3600 * 1000;
+
+    expect(acompte.dueDate.getTime()).toBeGreaterThanOrEqual(before);
+    expect(acompte.dueDate.getTime()).toBeLessThan(before + 60_000);
+    expect(solde.dueDate.getTime()).toBe(event.getTime() - 14 * day);
+    expect(caution.dueDate.getTime()).toBe(event.getTime() - 3 * day);
+  });
+});

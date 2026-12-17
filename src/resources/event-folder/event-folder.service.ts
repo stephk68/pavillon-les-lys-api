@@ -1208,8 +1208,10 @@ export class EventFolderService {
       throw new BadRequestException("Le dossier n'a pas d'horaires définis.");
     }
     const startDate = new Date(folder.schedules[0].date);
-    const j21 = new Date(startDate.getTime() - 21 * 24 * 60 * 60 * 1000);
+    // Conditions du devis : acompte à la signature, solde à J-14, caution 72 h avant.
+    const signature = new Date();
     const j14 = new Date(startDate.getTime() - 14 * 24 * 60 * 60 * 1000);
+    const h72 = new Date(startDate.getTime() - 72 * 60 * 60 * 1000);
 
     const payments = await this.prisma.$transaction([
       this.prisma.payment.create({
@@ -1219,7 +1221,7 @@ export class EventFolderService {
           amount: new Prisma.Decimal(acompte),
           type: PaymentType.ACOMPTE,
           status: PaymentStatus.PENDING,
-          dueDate: j21,
+          dueDate: signature,
           createdBy,
         },
       }),
@@ -1242,7 +1244,7 @@ export class EventFolderService {
           type: PaymentType.CAUTION,
           status: PaymentStatus.PENDING,
           isRefundable: true,
-          dueDate: j14,
+          dueDate: h72,
           createdBy,
         },
       }),
