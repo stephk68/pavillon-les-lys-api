@@ -38,3 +38,11 @@ export class UpdatePaymentDto {
   @IsString()
   dueDate?: string;
 }
+
+export class RefundPaymentDto {
+  /** Absent = remboursement total. */
+  @IsOptional()
+  @IsNumber()
+  @Min(0)
+  amount?: number;
+}

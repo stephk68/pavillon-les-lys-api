@@ -187,7 +187,6 @@ export class MailService {
               month: "long",
               year: "numeric",
             }),
-            method: payment.paymentMethod,
             // le template affiche une référence ; le mailer est en strict, une clé absente fait échouer l'envoi
             reference: String(payment.id ?? "").slice(0, 8).toUpperCase(),
           },

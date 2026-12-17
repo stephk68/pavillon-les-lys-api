@@ -151,6 +151,23 @@ describe("Recalcul des paiements en attente après un changement de prix", () =>
   });
 });
 
+describe("Supplément ajouté après le solde", () => {
+  it("crée un nouveau solde en attente pour la différence", async () => {
+    const folder = baseFolder({ status: EventStatus.READY, totalTTC: D(1_075_000) });
+    const { service, prisma } = makeService(folder, [
+      pay(PaymentType.ACOMPTE, 500000, PaymentStatus.PAID),
+      pay(PaymentType.SOLDE, 500000, PaymentStatus.PAID),
+      pay(PaymentType.CAUTION, 200000, PaymentStatus.PAID),
+    ]);
+    process.env.CAUTION_AMOUNT = "200000";
+    prisma.payment.create = jest.fn(({ data }: any) => data);
+
+    expect(await (service as any).resyncPendingPayments("f1")).toBe(true);
+    const created = prisma.payment.create.mock.calls[0][0].data;
+    expect([created.type, created.status, Number(created.amount)]).toEqual([PaymentType.SOLDE, PaymentStatus.PENDING, 75000]);
+  });
+});
+
 describe("Passage PROSPECT → QUOTED (la salle commence à être bloquée)", () => {
   const prospect = () =>
     baseFolder({

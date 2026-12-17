@@ -3,6 +3,7 @@ import {
   Controller,
   Delete,
   ForbiddenException,
+  NotFoundException,
   Get,
   Param,
   Patch,
@@ -17,12 +18,12 @@ import { FileInterceptor } from "@nestjs/platform-express";
 import { PaymentStatus, PaymentType, Role } from "@prisma/client";
 import { Response } from "express";
 import { diskStorage } from "multer";
-import { extname } from "path";
+import { basename, extname, resolve } from "path";
 import { CurrentUser } from "../../common/decorators/current-user.decorator";
 import { Roles } from "../../common/decorators/permission.decorator";
 import { AuthenticationGuard } from "../../common/guards/authentication.guard";
 import { AuthorizationGuard } from "../../common/guards/authorization.guard";
-import { CreatePaymentDto, UpdatePaymentDto } from "./dto/payment.dto";
+import { CreatePaymentDto, RefundPaymentDto, UpdatePaymentDto } from "./dto/payment.dto";
 import { PaymentService } from "./payment.service";
 
 @Controller("payments")
@@ -119,8 +120,26 @@ export class PaymentController {
 
   @Patch(":id/refund")
   @Roles(Role.ADMIN)
-  refund(@Param("id") id: string, @CurrentUser() user: any) {
-    return this.paymentService.refund(id, user.id);
+  refund(@Param("id") id: string, @Body() dto: RefundPaymentDto, @CurrentUser() user: any) {
+    return this.paymentService.refund(id, user.id, dto?.amount);
+  }
+
+  @Patch(":id/unmark-paid")
+  @Roles(Role.ADMIN)
+  unmarkPaid(@Param("id") id: string, @CurrentUser() user: any) {
+    return this.paymentService.unmarkPaid(id, user.id);
+  }
+
+  /** Justificatif déposé par le client (reçu Mobile Money…), consultable par l'équipe et par le client. */
+  @Get(":id/proof")
+  async getProof(@Param("id") id: string, @CurrentUser() user: any, @Res() res: Response) {
+    const payment = await this.paymentService.findOne(id);
+    this.assertCanAccess(payment, user);
+    if (!payment.proofDocument) throw new NotFoundException("Aucun justificatif pour ce paiement");
+    // basename : le nom vient de la base, on interdit toute sortie du dossier des justificatifs
+    res.sendFile(basename(payment.proofDocument), { root: resolve("uploads/proofs") }, (err) => {
+      if (err && !res.headersSent) res.status(404).json({ message: "Justificatif introuvable" });
+    });
   }
 
   @Get(":id/invoice-pdf")

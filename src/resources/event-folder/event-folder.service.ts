@@ -582,6 +582,27 @@ export class EventFolderService {
     align(PaymentType.SOLDE, soldeTarget);
     align(PaymentType.CAUTION, cautionTarget);
 
+    // Supplément ajouté au devis après le solde (invités en plus, dépassement
+    // horaire) : aucun solde en attente pour l'absorber, on en crée un.
+    if (
+      soldePaid > 0 &&
+      pendingOf(PaymentType.SOLDE).length === 0 &&
+      soldeTarget > AMOUNT_EPSILON
+    ) {
+      updates.push(
+        this.prisma.payment.create({
+          data: {
+            eventFolderId: folder.id,
+            userId: folder.userId,
+            amount: new Prisma.Decimal(soldeTarget),
+            type: PaymentType.SOLDE,
+            status: PaymentStatus.PENDING,
+            dueDate: new Date(),
+          },
+        }),
+      );
+    }
+
     if (updates.length === 0) return false;
     await this.prisma.$transaction(updates);
     this.logger.log(

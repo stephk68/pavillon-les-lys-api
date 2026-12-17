@@ -255,6 +255,46 @@ describe("PaymentService", () => {
     });
   });
 
+  describe("refund partiel (caution moins la casse)", () => {
+    const paid = () => ({ ...mockPayment, type: PaymentType.CAUTION, amount: new Decimal(200000), status: PaymentStatus.PAID });
+
+    it("rembourse le montant demandé, le reste est retenu", async () => {
+      prismaService.payment.findUnique.mockResolvedValue(paid());
+      prismaService.payment.update.mockResolvedValue({ ...paid(), eventFolder: mockPayment.eventFolder });
+      await service.refund("payment-1", "admin-1", 150000);
+      expect(Number(prismaService.payment.update.mock.calls[0][0].data.refundedAmount)).toBe(150000);
+    });
+
+    it("refuse un montant supérieur au paiement", async () => {
+      prismaService.payment.findUnique.mockResolvedValue(paid());
+      await expect(service.refund("payment-1", "admin-1", 250000)).rejects.toThrow(BadRequestException);
+    });
+  });
+
+  describe("unmarkPaid (paiement validé par erreur)", () => {
+    beforeEach(() => {
+      prismaService.$transaction = jest.fn((ops: any[]) => Promise.all(ops));
+      prismaService.eventFolder.update = jest.fn().mockResolvedValue({});
+      prismaService.payment.update.mockResolvedValue({ ...mockPayment });
+    });
+
+    it("remet l'acompte en attente et repasse le dossier en Devis envoyé", async () => {
+      prismaService.payment.findUnique.mockResolvedValue({
+        ...mockPayment, status: PaymentStatus.PAID, eventFolder: { ...mockPayment.eventFolder, status: "BOOKED" },
+      });
+      await service.unmarkPaid("payment-1", "admin-1");
+      expect(prismaService.payment.update.mock.calls[0][0].data).toEqual({ status: PaymentStatus.PENDING, paidAt: null });
+      expect(prismaService.eventFolder.update.mock.calls[0][0].data).toEqual({ status: "QUOTED" });
+    });
+
+    it("refuse sur un dossier terminé", async () => {
+      prismaService.payment.findUnique.mockResolvedValue({
+        ...mockPayment, status: PaymentStatus.PAID, eventFolder: { ...mockPayment.eventFolder, status: "COMPLETED" },
+      });
+      await expect(service.unmarkPaid("payment-1")).rejects.toThrow(BadRequestException);
+    });
+  });
+
   describe("remove", () => {
     it("should remove a pending payment", async () => {
       prismaService.payment.findUnique.mockResolvedValue(mockPayment);

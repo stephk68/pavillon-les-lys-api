@@ -254,7 +254,6 @@ export class PaymentService {
           amount: payment.amount,
           type: payment.type,
           paidAt: new Date(),
-          paymentMethod: "Virement",
         })
         .catch((e) =>
           this.logger.error(
@@ -286,7 +285,55 @@ export class PaymentService {
     return updated;
   }
 
-  async refund(id: string, actorId?: string) {
+  /**
+   * Remet « en attente » un paiement validé par erreur. Le dossier recule si
+   * le paiement conditionnait son statut (acompte → Devis envoyé, autre → Réservé).
+   */
+  async unmarkPaid(id: string, actorId?: string) {
+    const payment = await this.findOne(id);
+    if (payment.status !== PaymentStatus.PAID) {
+      throw new BadRequestException("Seul un paiement validé peut être annulé");
+    }
+    const folderStatus = payment.eventFolder.status;
+    if (folderStatus === EventStatus.COMPLETED || folderStatus === EventStatus.CANCELLED) {
+      throw new BadRequestException(
+        "Impossible d'annuler un paiement sur un dossier terminé ou annulé",
+      );
+    }
+    const back =
+      payment.type === PaymentType.ACOMPTE &&
+      (folderStatus === EventStatus.BOOKED || folderStatus === EventStatus.READY)
+        ? EventStatus.QUOTED
+        : folderStatus === EventStatus.READY
+          ? EventStatus.BOOKED
+          : null;
+
+    const [updated] = await this.prisma.$transaction([
+      this.prisma.payment.update({
+        where: { id },
+        data: { status: PaymentStatus.PENDING, paidAt: null },
+      }),
+      ...(back
+        ? [this.prisma.eventFolder.update({ where: { id: payment.eventFolderId }, data: { status: back } })]
+        : []),
+    ]);
+
+    this.auditLogService
+      .create({
+        action: "PAYMENT_UNVALIDATED",
+        description: `Paiement ${payment.type} de ${Number(payment.amount).toLocaleString("fr-FR")} XOF remis en attente pour le dossier ${payment.eventFolder.folderNumber}${back ? ` (dossier repassé en ${back})` : ""}`,
+        entityType: "Payment",
+        entityId: id,
+        folderNumber: payment.eventFolder.folderNumber,
+        userId: actorId || payment.userId,
+      })
+      .catch(() => {});
+
+    return updated;
+  }
+
+  /** amount absent = remboursement total ; sinon partiel (caution moins la casse). */
+  async refund(id: string, actorId?: string, amount?: number) {
     const payment = await this.findOne(id);
 
     if (payment.status !== PaymentStatus.PAID) {
@@ -294,12 +341,19 @@ export class PaymentService {
         "Seuls les paiements validés peuvent être remboursés",
       );
     }
+    const total = Number(payment.amount);
+    const refunded = amount ?? total;
+    if (!(refunded >= 0 && refunded <= total)) {
+      throw new BadRequestException(
+        `Le montant remboursé doit être compris entre 0 et ${total.toLocaleString("fr-FR")} XOF`,
+      );
+    }
 
     const updated = await this.prisma.payment.update({
       where: { id },
       data: {
         status: PaymentStatus.REFUNDED,
-        refundedAmount: payment.amount,
+        refundedAmount: new Prisma.Decimal(refunded),
         refundedAt: new Date(),
       },
       include: {
@@ -313,7 +367,7 @@ export class PaymentService {
     this.auditLogService
       .create({
         action: "PAYMENT_REFUNDED",
-        description: `Remboursement ${payment.type} de ${Number(payment.amount).toLocaleString("fr-FR")} XOF pour le dossier ${updated.eventFolder.folderNumber}`,
+        description: `Remboursement ${payment.type} de ${refunded.toLocaleString("fr-FR")} XOF${refunded < total ? ` (retenue ${(total - refunded).toLocaleString("fr-FR")} XOF)` : ""} pour le dossier ${updated.eventFolder.folderNumber}`,
         entityType: "Payment",
         entityId: id,
         folderNumber: updated.eventFolder.folderNumber,
