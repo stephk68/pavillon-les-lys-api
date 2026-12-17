@@ -415,17 +415,20 @@ export class PaymentService {
       <html>
       <head>
         <meta charset="utf-8">
+        <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500;600&family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
+        <!-- Charte du frontoffice (globals.css), comme pdf/quote.hbs -->
         <style>
-          body { font-family: 'Segoe UI', Arial, sans-serif; padding: 40px; color: #333; }
-          .header { text-align: center; margin-bottom: 30px; }
-          .header h1 { color: #1a1a2e; font-size: 28px; }
+          body { font-family: Montserrat, 'Helvetica Neue', Arial, sans-serif; padding: 40px; color: #1a1610; background: #fdfaf5; font-size: 12.5px; }
+          .header { text-align: center; margin-bottom: 30px; padding-bottom: 18px; border-bottom: 2px solid #b89140; }
+          .header h1 { font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 400; color: #8a6a2b; font-size: 26px; letter-spacing: 0.22em; margin: 0 0 6px; }
+          .header p { font-size: 10px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.22em; color: #8a6a2b; margin: 0; }
           .info { display: flex; justify-content: space-between; margin: 20px 0; }
           .info div { flex: 1; }
           table { width: 100%; border-collapse: collapse; margin: 20px 0; }
-          th { background: #1a1a2e; color: white; padding: 12px; text-align: left; }
-          td { padding: 12px; border-bottom: 1px solid #ddd; }
-          .total { text-align: right; font-size: 20px; font-weight: bold; margin-top: 20px; }
-          .footer { text-align: center; margin-top: 40px; font-size: 12px; color: #888; }
+          th { background: #1a1610; color: #d7b673; padding: 9px 14px; text-align: left; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; }
+          td { padding: 8px 14px; border-bottom: 1px solid rgba(184, 145, 64, 0.18); }
+          .total { text-align: right; font-family: 'Cormorant Garamond', Georgia, serif; font-size: 24px; font-weight: 500; margin-top: 20px; }
+          .footer { text-align: center; margin-top: 40px; font-size: 11px; color: #7a6d5c; }
         </style>
       </head>
       <body>
